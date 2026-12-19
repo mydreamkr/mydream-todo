@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="업무 할일">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
-<title>마이드림 업무 할일 (v4.2)</title>
+<title>마이드림 업무 할일 (v4.4)</title>
 <style>
 :root{
   --ground:#F3F5F8; --card:#FFFFFF; --fill:#EEF1F5;
@@ -170,6 +170,40 @@ html.view-cal main{padding-left:10px; padding-right:10px}
 .daypanel .list{background:transparent; border-radius:0 0 20px 20px; padding:0 0 4px}
 .dayempty{padding:20px 16px 26px; text-align:center; color:var(--quiet); font-size:14px; line-height:1.55}
 
+/* ---------- week view ---------- */
+.calsw{display:grid; grid-template-columns:1fr 1fr; gap:3px; width:min(196px, 72%); margin:0 auto 6px; padding:3px; background:var(--fill); border-radius:999px}
+.calsw-btn{min-height:44px; border:0; border-radius:999px; background:transparent; color:var(--quiet); font-size:14px; font-weight:700; letter-spacing:-.01em; transition:background-color .12s ease-out, color .12s ease-out, transform .12s ease-out}
+.calsw-btn:active{transform:scale(.97)}
+.calsw-btn[aria-pressed="true"]{background:var(--key); color:var(--on-key)}
+.cal-title.wk{white-space:normal; font-size:clamp(15px, 4.5vw, 17px); line-height:1.25; word-break:keep-all}
+.wk-strip{display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); margin-top:8px}
+.wk-d{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:1px; min-height:64px; padding:3px 0 4px; border:0; border-radius:12px; background:transparent; color:var(--text); transition:background-color .12s ease-out, transform .12s ease-out}
+.wk-d:active{transform:scale(.95)}
+.wk-dow{font-size:11.5px; font-weight:700; line-height:1.3; color:var(--quiet); letter-spacing:-.01em}
+.wk-d.sun .wk-dow{color:var(--sun-fg)}
+.wk-d.sat .wk-dow{color:var(--sat-fg)}
+.wk-d.sun .cal-num{color:var(--sun-fg)}
+.wk-d.sat .cal-num{color:var(--sat-fg)}
+.wk-d.today .cal-num{box-shadow:inset 0 0 0 2px var(--key); font-weight:800}
+.wk-d.is-sel{background:var(--fill)}
+.wk-d.is-sel .cal-num{background:var(--key); color:var(--on-key); box-shadow:none; font-weight:800}
+.wk-d.today.is-sel .cal-num{box-shadow:none; outline:2px solid var(--key); outline-offset:2px}
+.wk-star{position:absolute; top:1px; right:2px; font-size:10px; line-height:1; color:var(--imp-star-cell); pointer-events:none}
+.wkcard{margin-top:8px; padding:0 0 4px; background:var(--card); border-radius:20px}
+.wchead{display:flex; align-items:center; gap:8px; min-height:52px; padding:4px 8px 4px 16px}
+.wctitle{flex:1; min-width:0; margin:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:0 6px; font-size:15.5px; font-weight:800; letter-spacing:-.02em; line-height:1.35}
+.wcount{font-size:13px; font-weight:700; color:var(--quiet); white-space:nowrap}
+.wadd{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; min-height:44px; padding:0 12px 0 8px; border:0; border-radius:999px; background:var(--fill); color:var(--text); font-size:13.5px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; transition:transform .12s ease-out}
+.wadd:active{transform:scale(.96)}
+.wadd .glyph{width:16px; height:16px}
+.wkcard .wlist{padding:0 0 2px; background:transparent; border-radius:0 0 20px 20px}
+.wcempty{padding:8px 16px 18px; text-align:center; color:var(--quiet); font-size:14px; line-height:1.55}
+.wjump{display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:44px; margin-top:4px; padding:0 14px; border:0; border-radius:999px; background:var(--fill); color:var(--text); font-size:13.5px; font-weight:700; letter-spacing:-.01em; transition:transform .12s ease-out}
+.wjump:active{transform:scale(.96)}
+.wjump .glyph{width:16px; height:16px}
+.row.sel-day{background:var(--fill)}
+.row.sel-day .ddate{background:var(--key); color:var(--on-key); padding:1px 6px; border-radius:999px; font-weight:700; line-height:1.4}
+
 /* ---------- list ---------- */
 main{padding:2px 16px 0}
 .group{margin-top:16px}
@@ -185,7 +219,7 @@ main{padding:2px 16px 0}
 .row + .row{margin-top:2px}
 .row.imp:not(.done){background:var(--imp-bg); box-shadow:inset 4px 0 0 var(--imp-bar), inset 0 0 0 1px var(--imp-line)}
 .row.imp:not(.done) .task{font-weight:800}
-.row.done .star{opacity:.55}
+.row.done .star{opacity:.8}
 .chk{flex:0 0 44px; width:44px; height:44px; border:0; background:transparent; display:grid; place-items:center; padding:0; border-radius:999px; transition:transform .12s ease-out}
 .chk:active{transform:scale(.94)}
 .chk .box{width:24px; height:24px; border-radius:8px; border:1.5px solid var(--quiet); display:grid; place-items:center; color:var(--on-key); transition:background-color .12s ease-out}
@@ -221,8 +255,7 @@ main{padding:2px 16px 0}
 .client.none{font-weight:500}
 .memo{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:4px; font-size:13px; color:var(--quiet); line-height:1.45}
 .row.done .task{color:var(--quiet); font-weight:500; text-decoration:line-through}
-.row.done .cpill{opacity:.55}
-.row.done .client{opacity:.8}
+.row.done .cpill{opacity:.9}
 .empty{padding:52px 16px; text-align:center; color:var(--quiet); font-size:14.5px; line-height:1.65}
 .empty .glyph{width:24px; height:24px; display:block; margin:0 auto 8px; color:var(--quiet)}
 .bottom-space{height:calc(98px + env(safe-area-inset-bottom, 0px))}
@@ -335,9 +368,14 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
   html.view-cal main{padding-left:14px; padding-right:14px}
   html.view-cal .cal-card{margin-left:-10px; margin-right:-10px; padding-left:0; padding-right:0}
   .cal-title{font-size:16px}
+  .cal-title.wk{font-size:14.5px}
+  .calsw{width:min(180px, 76%)}
   .cal-today-btn{padding:0 10px}
   .cal-d, .cal-blank{min-height:52px}
   .cal-num{width:27px; height:27px; font-size:14px}
+  .wk-d{min-height:62px}
+  .wctitle{font-size:15px}
+  .wadd{padding:0 10px 0 6px; font-size:13px}
   .daytitle{font-size:15px}
   .dayadd{padding:0 10px 0 6px; font-size:13px}
 }
@@ -353,7 +391,7 @@ html[data-wide] .s-lbl{font-size:13px}
 html[data-wide] .sticky{padding-top:12px}
 html[data-wide] .backdrop{align-items:center; padding:24px}
 html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 100%)}
-html[data-wide] .cal-card, html[data-wide] .daypanel{max-width:520px; margin-left:auto; margin-right:auto}
+html[data-wide] .cal-card, html[data-wide] .daypanel, html[data-wide] .wkcard{max-width:520px; margin-left:auto; margin-right:auto}
 html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
 
 @media (prefers-reduced-motion: reduce){
@@ -381,7 +419,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     <div class="titleline">
       <div class="h1wrap">
         <h1>마이드림 업무 할일</h1>
-        <span class="ver" aria-label="버전 4.2">v4.2</span>
+        <span class="ver" aria-label="버전 4.4">v4.4</span>
       </div>
       <button id="backupBtn" class="bkbtn" type="button" aria-label="백업 및 불러오기"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg><span>백업</span></button>
     </div>
@@ -619,7 +657,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   var K_CUSTOM = 'clients:custom';
   var K_RECENT = 'clients:recent';
   var APP_ID = 'mydream-todo';
-  var APP_VERSION = '4.2';
+  var APP_VERSION = '4.4';
   var MAX_RECENT = 8;
   var MAX_CUSTOM = 50;
 
@@ -869,6 +907,8 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   var qRaw = '', q = '';
   var view = 'list';
   try { var savedView = sessionStorage.getItem('ui.view'); if (savedView === 'cal' || savedView === 'list') view = savedView; } catch (e) {}
+  var calMode = 'month';
+  try { var savedCalMode = sessionStorage.getItem('ui.calMode'); if (savedCalMode === 'week' || savedCalMode === 'month') calMode = savedCalMode; } catch (e) {}
   var selDate = todayISO();
   var selDt = parseISO(selDate);
   var calY = selDt.getUTCFullYear(), calM = selDt.getUTCMonth();
@@ -926,7 +966,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     return { cls: 'p-later', txt: 'D-' + diff, date: fmtDueShort(it.due) };
   }
 
-  function rowHTML(it, tn) {
+  function rowHTML(it, tn, opts) {
     var d = dueInfo(it, tn);
     var clientPart = it.client ? '<span class="client">' + esc(it.client) + '</span>' : '<span class="client none">거래처 미지정</span>';
     var memo = it.memo ? '<span class="memo">' + esc(it.memo) + '</span>' : '';
@@ -934,8 +974,9 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       return '<span class="cpill ' + CAT_CLASS[c] + '">' + esc(c) + '</span>';
     }).join('');
     var impBadge = (it.important && !it.done) ? '<span class="cpill ipill">중요</span>' : '';
-    var datePart = d.date ? '<span class="ddate">' + esc(d.date) + '</span>' : '';
-    var rowCls = 'row' + (it.done ? ' done' : '') + (it.important ? ' imp' : '');
+    var dateTxt = (opts && opts.dueDate && it.due) ? fmtDueShort(it.due) : d.date;
+    var datePart = dateTxt ? '<span class="ddate">' + esc(dateTxt) + '</span>' : '';
+    var rowCls = 'row' + (opts && opts.selDay ? ' sel-day' : '') + (it.done ? ' done' : '') + (it.important ? ' imp' : '');
     return '<li class="' + rowCls + '" data-id="' + esc(it.id) + '">' +
       '<button class="chk" type="button" role="checkbox" aria-checked="' + (it.done ? 'true' : 'false') + '" aria-label="' + (it.done ? '완료 취소: ' : '완료 처리: ') + esc(it.task) + '" data-act="toggle"><span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span></button>' +
       '<button class="row-main" type="button" data-act="edit" aria-label="수정: ' + esc(it.task) + '">' +
@@ -1065,6 +1106,23 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     Object.keys(todos).forEach(function (k) { if (todos[k].due === iso) arr.push(todos[k]); });
     return arr.sort(daySort);
   }
+  function dayStats(list) {
+    var done = 0, imp = 0;
+    list.forEach(function (it) { if (it.done) done++; else if (it.important) imp++; });
+    return { done: done, imp: imp, active: list.length - done };
+  }
+  function dayDotsHTML(list) {
+    var dots = list.slice(0, 3).map(function (it) {
+      return '<span class="cdot ' + (CAT_CLASS[it.cats[0]] || 'c-etc') + (it.done ? ' is-done' : '') + '"></span>';
+    }).join('');
+    if (list.length > 3) dots += '<span class="cal-more">+' + (list.length - 3) + '</span>';
+    return dots;
+  }
+  function dayAria(dt, w, list, st) {
+    return (dt.getUTCMonth() + 1) + '월 ' + dt.getUTCDate() + '일 ' + WD[w] + '요일' +
+      (list.length ? ', 할 일 ' + list.length + '건' + (st.done ? ' (완료 ' + st.done + '건)' : '') : ', 할 일 없음') +
+      (st.imp ? ', 중요 할 일 ' + st.imp + '건' : '');
+  }
 
   function syncView() {
     var btns = el.viewSwitch.children;
@@ -1076,7 +1134,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     el.strip.hidden = cal;
     el.listTools.hidden = cal;
     el.sticky.classList.toggle('cal', cal);
-    el.listHost.setAttribute('aria-label', cal ? '월간 달력과 선택한 날짜 할 일' : '할 일 목록');
+    el.listHost.setAttribute('aria-label', cal ? '달력과 날짜별 할 일' : '할 일 목록');
   }
 
   function setView(v) {
@@ -1089,6 +1147,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   }
 
   function calShift(step) {
+    if (calMode === 'week') { weekShift(step); return; }
     var cur = parseISO(selDate);
     var day = cur ? cur.getUTCDate() : 1;
     var d = new Date(Date.UTC(calY, calM + step, 1));
@@ -1098,15 +1157,144 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     selDate = calIso(ny, nm, Math.min(day, max));
     render();
   }
+  function weekStart(iso) { return addDays(iso, -dow(iso)); }
+  function weekShift(step) {
+    var ns = addDays(selDate, step * 7);
+    var nd = parseISO(ns); if (!nd) return;
+    selDate = ns; calY = nd.getUTCFullYear(); calM = nd.getUTCMonth();
+    render();
+  }
+  function weekLabel(startIso) {
+    var a = parseISO(startIso), b = parseISO(addDays(startIso, 6));
+    if (!a || !b) return '';
+    var ay = a.getUTCFullYear(), by = b.getUTCFullYear();
+    var am = a.getUTCMonth() + 1, bm = b.getUTCMonth() + 1;
+    var ad = a.getUTCDate(), bd = b.getUTCDate();
+    var cy = new Date().getFullYear();
+    if (ay !== by) return ay + '년 ' + am + '월 ' + ad + '일 ~ ' + by + '년 ' + bm + '월 ' + bd + '일';
+    if (am !== bm) return (ay !== cy ? ay + '년 ' : '') + am + '월 ' + ad + '일 ~ ' + bm + '월 ' + bd + '일';
+    return (ay !== cy ? ay + '년 ' : '') + am + '월 ' + ad + '일 ~ ' + bd + '일';
+  }
+  function focusWeekDay(iso) {
+    var b = el.listHost.querySelector('.wk-d[data-cal-date="' + iso + '"]');
+    if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+  }
   function calGoToday() {
     var t = parseISO(todayISO());
     calY = t.getUTCFullYear(); calM = t.getUTCMonth(); selDate = todayISO();
     render();
+    if (calMode === 'week') focusWeekDay(selDate);
   }
   function calPick(iso) {
     if (!parseISO(iso)) return;
     selDate = iso;
+    if (calMode === 'week') {
+      var sd = parseISO(iso); calY = sd.getUTCFullYear(); calM = sd.getUTCMonth();
+      render();
+      focusWeekDay(iso);
+      return;
+    }
     render();
+    var pick = el.listHost.querySelector('[data-cal-date="' + iso + '"]');
+    if (pick) { try { pick.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function setCalMode(m) {
+    if (m !== 'month' && m !== 'week') return;
+    if (calMode === m) return;
+    calMode = m;
+    try { sessionStorage.setItem('ui.calMode', calMode); } catch (e) {}
+    if (calMode === 'month') {
+      var md = parseISO(selDate);
+      if (md) { calY = md.getUTCFullYear(); calM = md.getUTCMonth(); }
+    }
+    render();
+    var b = el.listHost.querySelector('[data-calmode="' + calMode + '"]');
+    if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function calSegHTML() {
+    return '<div class="calsw" role="group" aria-label="달력 보기 방식">' +
+      '<button type="button" class="calsw-btn" data-calmode="month" aria-pressed="' + (calMode === 'month' ? 'true' : 'false') + '">월간</button>' +
+      '<button type="button" class="calsw-btn" data-calmode="week" aria-pressed="' + (calMode === 'week' ? 'true' : 'false') + '">주간</button>' +
+    '</div>';
+  }
+  function weekSort(a, b) {
+    if (a.due !== b.due) return a.due < b.due ? -1 : 1;
+    if (!!a.important !== !!b.important) return a.important ? -1 : 1;
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+  }
+  function weekCount(byDue, startIso) {
+    var n = 0;
+    for (var i = 0; i < 7; i++) n += (byDue[addDays(startIso, i)] || []).length;
+    return n;
+  }
+  function weekCardTitle(start, today) {
+    var cur = weekStart(today);
+    if (start === cur) return '이번 주 일정';
+    if (start === addDays(cur, 7)) return '다음 주 일정';
+    if (start === addDays(cur, -7)) return '지난 주 일정';
+    var a = parseISO(start), b = parseISO(addDays(start, 6));
+    if (!a || !b) return '주간 일정';
+    if (a.getUTCMonth() === b.getUTCMonth()) return (a.getUTCMonth() + 1) + '월 ' + a.getUTCDate() + '일 ~ ' + b.getUTCDate() + '일';
+    return (a.getUTCMonth() + 1) + '월 ' + a.getUTCDate() + '일 ~ ' + (b.getUTCMonth() + 1) + '월 ' + b.getUTCDate() + '일';
+  }
+  function renderWeek(tn, byDue, today) {
+    var start = weekStart(selDate);
+    var strip = '', list = [];
+    for (var i = 0; i < 7; i++) {
+      var iso = addDays(start, i);
+      var d = parseISO(iso);
+      var w = d.getUTCDay();
+      var dayList = byDue[iso] || [];
+      var st = dayStats(dayList);
+      var dots = dayDotsHTML(dayList);
+      var al = dayAria(d, w, dayList, st);
+      var dcls = 'wk-d' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + (iso === today ? ' today' : '') + (iso === selDate ? ' is-sel' : '');
+      strip += '<button type="button" class="' + dcls + '" data-cal-date="' + iso + '" aria-pressed="' + (iso === selDate ? 'true' : 'false') + '"' + (iso === today ? ' aria-current="date"' : '') + ' aria-label="' + esc(al) + '">' +
+        (st.imp ? '<span class="wk-star" aria-hidden="true">★</span>' : '') +
+        '<span class="wk-dow" aria-hidden="true">' + WD[w] + '</span>' +
+        '<span class="cal-num" aria-hidden="true">' + d.getUTCDate() + '</span>' +
+        '<span class="cal-dots" aria-hidden="true">' + dots + '</span>' +
+      '</button>';
+      for (var j = 0; j < dayList.length; j++) list.push(dayList[j]);
+    }
+    list.sort(weekSort);
+
+    var selD = parseISO(selDate);
+    var selLbl = (selD.getUTCMonth() + 1) + '월 ' + selD.getUTCDate() + '일 (' + WD[selD.getUTCDay()] + ')';
+    var isCurWeek = start === weekStart(today);
+    var body;
+    if (list.length) {
+      body = '<ul class="list wlist" role="list">' + list.map(function (it) {
+        return rowHTML(it, tn, { dueDate: true, selDay: it.due === selDate });
+      }).join('') + '</ul>';
+    } else {
+      var nextN = weekCount(byDue, addDays(start, 7));
+      var prevN = weekCount(byDue, addDays(start, -7));
+      var jump = '';
+      if (nextN) jump = '<button type="button" class="wjump" data-week-jump="1">다음 주 일정 ' + nextN + '건 보기' + CHEV_R + '</button>';
+      else if (prevN) jump = '<button type="button" class="wjump" data-week-jump="-1">' + CHEV_L + '지난 주 일정 ' + prevN + '건 보기</button>';
+      body = '<div class="wcempty">' + (isCurWeek ? '이번 주 예정된 일정이 없어요' : '이 주에는 예정된 일정이 없어요') + (jump ? '<div>' + jump + '</div>' : '') + '</div>';
+    }
+
+    el.listHost.innerHTML =
+      '<section class="cal-card wk" aria-label="주간 달력">' +
+        calSegHTML() +
+        '<div class="cal-nav">' +
+          '<button type="button" class="cal-arrow" data-cal-nav="-1" aria-label="이전 주">' + CHEV_L + '</button>' +
+          '<h2 class="cal-title wk">' + esc(weekLabel(start)) + '</h2>' +
+          '<button type="button" class="cal-today-btn" data-cal-today="1">오늘</button>' +
+          '<button type="button" class="cal-arrow" data-cal-nav="1" aria-label="다음 주">' + CHEV_R + '</button>' +
+        '</div>' +
+        '<div class="wk-strip" role="group" aria-label="이번 주 날짜">' + strip + '</div>' +
+      '</section>' +
+      '<section class="wkcard" aria-labelledby="wkCardTitle">' +
+        '<div class="wchead">' +
+          '<h3 class="wctitle" id="wkCardTitle"><span>' + esc(weekCardTitle(start, today)) + '</span><span class="wcount">· ' + list.length + '건</span></h3>' +
+          '<button type="button" class="wadd" data-add-date="' + selDate + '" aria-label="' + esc(selLbl) + '에 할 일 추가"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg><span>' + fmtShort(selDate) + ' 추가</span></button>' +
+        '</div>' +
+        body +
+      '</section>';
   }
 
   function renderCalendar(tn) {
@@ -1117,6 +1305,8 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       if (it.due) (byDue[it.due] = byDue[it.due] || []).push(it);
     });
     Object.keys(byDue).forEach(function (k) { byDue[k].sort(daySort); });
+    el.listHost.setAttribute('aria-label', calMode === 'week' ? '주간 달력과 이번 주 일정' : '월간 달력과 선택한 날짜 할 일');
+    if (calMode === 'week') { renderWeek(tn, byDue, today); return; }
 
     var firstDow = new Date(Date.UTC(calY, calM, 1)).getUTCDay();
     var daysIn = new Date(Date.UTC(calY, calM + 1, 0)).getUTCDate();
@@ -1127,17 +1317,13 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       var iso = calIso(calY, calM, d);
       var w = (firstDow + d - 1) % 7;
       var list = byDue[iso] || [];
-      var activeN = 0, doneN = 0, impN = 0;
-      list.forEach(function (it) { if (it.done) doneN++; else { activeN++; if (it.important) impN++; } });
-      var onlyDone = list.length > 0 && activeN === 0;
-      var dots = list.slice(0, 3).map(function (it) {
-        return '<span class="cdot ' + (CAT_CLASS[it.cats[0]] || 'c-etc') + (it.done ? ' is-done' : '') + '"></span>';
-      }).join('');
-      if (list.length > 3) dots += '<span class="cal-more">+' + (list.length - 3) + '</span>';
-      var cls = 'cal-d' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + (iso === today ? ' today' : '') + (iso === selDate ? ' sel' : '') + (onlyDone ? ' doneonly' : '') + (impN ? ' has-imp' : '');
-      var al = (calM + 1) + '월 ' + d + '일 ' + WD[w] + '요일' + (list.length ? ', 할 일 ' + list.length + '건' + (doneN ? ' (완료 ' + doneN + '건)' : '') : ', 할 일 없음') + (impN ? ', 중요 할 일 ' + impN + '건' : '');
+      var st = dayStats(list);
+      var onlyDone = list.length > 0 && st.active === 0;
+      var dots = dayDotsHTML(list);
+      var cls = 'cal-d' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + (iso === today ? ' today' : '') + (iso === selDate ? ' sel' : '') + (onlyDone ? ' doneonly' : '') + (st.imp ? ' has-imp' : '');
+      var al = dayAria(parseISO(iso), w, list, st);
       cells += '<button type="button" class="' + cls + '" data-cal-date="' + iso + '" aria-pressed="' + (iso === selDate ? 'true' : 'false') + '"' + (iso === today ? ' aria-current="date"' : '') + ' aria-label="' + esc(al) + '">' +
-        (impN ? '<span class="cal-imp" aria-hidden="true">★</span>' : '') +
+        (st.imp ? '<span class="cal-imp" aria-hidden="true">★</span>' : '') +
         '<span class="cal-num">' + d + '</span>' +
         '<span class="cal-dots">' + dots + '</span>' +
       '</button>';
@@ -1157,6 +1343,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
 
     el.listHost.innerHTML =
       '<section class="cal-card" aria-label="월간 달력">' +
+        calSegHTML() +
         '<div class="cal-nav">' +
           '<button type="button" class="cal-arrow" data-cal-nav="-1" aria-label="이전 달">' + CHEV_L + '</button>' +
           '<h2 class="cal-title">' + calY + '년 ' + (calM + 1) + '월</h2>' +
@@ -1837,6 +2024,8 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   });
 
   el.listHost.addEventListener('click', function (e) {
+    var cmode = e.target.closest('[data-calmode]');
+    if (cmode) { setCalMode(cmode.getAttribute('data-calmode')); return; }
     var nav = e.target.closest('[data-cal-nav]');
     if (nav) { calShift(+nav.getAttribute('data-cal-nav')); return; }
     if (e.target.closest('[data-cal-today]')) { calGoToday(); return; }
@@ -1844,6 +2033,8 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     if (dayBtn) { calPick(dayBtn.getAttribute('data-cal-date')); return; }
     var addDay = e.target.closest('[data-add-date]');
     if (addDay) { openSheet('add', null, addDay.getAttribute('data-add-date')); return; }
+    var wjump = e.target.closest('[data-week-jump]');
+    if (wjump) { weekShift(+wjump.getAttribute('data-week-jump')); focusWeekDay(selDate); return; }
     var actEl = e.target.closest('[data-act]'); if (!actEl) return;
     var row = e.target.closest('.row'); if (!row) return;
     var id = row.getAttribute('data-id');
