@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="업무 할일">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
-<title>마이드림 업무 할일 (v4.1)</title>
+<title>마이드림 업무 할일 (v4.2)</title>
 <style>
 :root{
   --ground:#F3F5F8; --card:#FFFFFF; --fill:#EEF1F5;
@@ -30,6 +30,8 @@
   --p-later-bg:#E9EDF2; --p-later-fg:#333A45;
   --p-none-bg:#E9EDF2;  --p-none-fg:#5E6470;
   --p-done-bg:#DDF3E4;  --p-done-fg:#146B3A;
+  --imp-bg:#FFFBEB; --imp-line:#FDE68A; --imp-bar:#F59E0B; --imp-star:#D97706; --imp-star-cell:#B45309;
+  --imp-badge-bg:#FDE68A; --imp-badge-fg:#78350F;
   --font:Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   color-scheme: light dark;
 }
@@ -53,6 +55,8 @@
     --p-later-bg:rgb(255 255 255 / .10); --p-later-fg:#E2E5EA;
     --p-none-bg:rgb(255 255 255 / .08);  --p-none-fg:#B3B8C2;
     --p-done-bg:rgb(126 217 164 / .16);  --p-done-fg:#8FE3B0;
+    --imp-bg:rgb(245 158 11 / .12); --imp-line:rgb(251 191 36 / .32); --imp-bar:#FBBF24; --imp-star:#FBBF24; --imp-star-cell:#FBBF24;
+    --imp-badge-bg:rgb(251 191 36 / .2); --imp-badge-fg:#FDE68A;
   }
 }
 *{box-sizing:border-box}
@@ -131,7 +135,8 @@ html.view-cal main{padding-left:10px; padding-right:10px}
 .cal-dow.sun{color:var(--sun-fg)}
 .cal-dow.sat{color:var(--sat-fg)}
 .cal-blank{min-height:56px}
-.cal-d{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; min-height:56px; padding:4px 0; border:0; border-radius:12px; background:transparent; color:var(--text); transition:background-color .12s ease-out, transform .12s ease-out}
+.cal-d{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; min-height:56px; padding:4px 0; border:0; border-radius:12px; background:transparent; color:var(--text); transition:background-color .12s ease-out, transform .12s ease-out}
+.cal-imp{position:absolute; top:2px; right:3px; font-size:10px; line-height:1; color:var(--imp-star-cell); pointer-events:none}
 .cal-d:active{transform:scale(.95)}
 .cal-num{display:grid; place-items:center; width:28px; height:28px; border-radius:999px; font-size:14.5px; font-weight:700; line-height:1; letter-spacing:-.02em}
 .cal-d.sun .cal-num{color:var(--sun-fg)}
@@ -154,6 +159,7 @@ html.view-cal main{padding-left:10px; padding-right:10px}
 .cal-legend{display:flex; flex-wrap:wrap; justify-content:center; gap:2px 10px; margin:6px 8px 0; padding-top:7px; border-top:1px solid var(--fill); font-size:11.5px; font-weight:600; color:var(--quiet); line-height:1.5}
 .cal-lg{display:inline-flex; align-items:center; gap:4px; white-space:nowrap}
 .cal-lg .cdot{width:6px; height:6px}
+.cal-lg-star{font-size:10px; line-height:1; color:var(--imp-star-cell)}
 .daypanel{margin-top:10px; padding:4px 0; background:var(--card); border-radius:20px}
 .dayhead{display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; padding:8px 12px 6px 16px}
 .daytitle{flex:1; min-width:0; margin:0; font-size:15.5px; font-weight:800; letter-spacing:-.02em; line-height:1.4}
@@ -175,7 +181,11 @@ main{padding:2px 16px 0}
 .resultline{margin:6px 4px 0; font-size:13px; color:var(--quiet); line-height:1.4}
 .resultline b{color:var(--text)}
 .list{list-style:none; margin:0; padding:4px 0; background:var(--card); border-radius:20px}
-.row{display:flex; align-items:flex-start; padding:4px 14px 4px 2px}
+.row{display:flex; align-items:flex-start; margin:0 4px; padding:4px 0 4px 2px; border-radius:14px}
+.row + .row{margin-top:2px}
+.row.imp:not(.done){background:var(--imp-bg); box-shadow:inset 4px 0 0 var(--imp-bar), inset 0 0 0 1px var(--imp-line)}
+.row.imp:not(.done) .task{font-weight:800}
+.row.done .star{opacity:.55}
 .chk{flex:0 0 44px; width:44px; height:44px; border:0; background:transparent; display:grid; place-items:center; padding:0; border-radius:999px; transition:transform .12s ease-out}
 .chk:active{transform:scale(.94)}
 .chk .box{width:24px; height:24px; border-radius:8px; border:1.5px solid var(--quiet); display:grid; place-items:center; color:var(--on-key); transition:background-color .12s ease-out}
@@ -184,6 +194,9 @@ main{padding:2px 16px 0}
 .chk[aria-checked="true"] .box .glyph{opacity:1}
 .row-main{flex:1; min-width:0; display:block; text-align:left; border:0; background:transparent; padding:11px 0 12px 2px; min-height:44px; border-radius:12px; transition:transform .12s ease-out}
 .row-main:active{transform:scale(.99)}
+.star{flex:0 0 44px; width:44px; height:44px; border:0; background:transparent; display:grid; place-items:center; padding:0; border-radius:999px; color:var(--quiet); font-size:20px; line-height:1; transition:transform .12s ease-out, color .12s ease-out}
+.star:active{transform:scale(.9)}
+.star[aria-pressed="true"]{color:var(--imp-star)}
 .line1{display:flex; align-items:flex-start; gap:8px}
 .task{flex:1; min-width:0; font-size:16px; font-weight:600; line-height:1.4; letter-spacing:-.015em; overflow-wrap:anywhere}
 .duecol{flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:2px; padding-top:1px}
@@ -203,6 +216,7 @@ main{padding:2px 16px 0}
 .cpill.c-pay{background:var(--c-pay-bg); color:var(--c-pay-fg)}
 .cpill.c-visit{background:var(--c-visit-bg); color:var(--c-visit-fg)}
 .cpill.c-etc{background:var(--c-etc-bg); color:var(--c-etc-fg)}
+.cpill.ipill{background:var(--imp-badge-bg); color:var(--imp-badge-fg)}
 .client{font-weight:600; color:var(--quiet)}
 .client.none{font-weight:500}
 .memo{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:4px; font-size:13px; color:var(--quiet); line-height:1.45}
@@ -255,6 +269,8 @@ main{padding:2px 16px 0}
 .cat-chip[data-cat="결제"]{--fg:var(--c-pay-fg); --bg:var(--c-pay-bg); --on:var(--c-pay-on)}
 .cat-chip[data-cat="방문"]{--fg:var(--c-visit-fg); --bg:var(--c-visit-bg); --on:var(--c-visit-on)}
 .cat-chip[data-cat="기타"]{--fg:var(--c-etc-fg); --bg:var(--c-etc-bg); --on:var(--c-etc-on)}
+.imp-chip:not([aria-pressed="true"]){color:var(--quiet)}
+.imp-chip[aria-pressed="true"]{background:var(--imp-badge-bg); color:var(--imp-badge-fg); font-weight:700; box-shadow:inset 0 0 0 1.5px var(--imp-star)}
 .sel{background:var(--fill); border-radius:12px; min-height:48px; padding:12px 14px; font-size:15.5px; font-weight:600; line-height:1.45; display:flex; align-items:center}
 .sel.none{color:var(--quiet); font-weight:500}
 .inp{appearance:none; -webkit-appearance:none; display:block; width:100%; border:0; border-radius:12px; background:var(--fill); color:var(--text); font-size:16px; line-height:1.45; padding:12px 14px; min-height:48px}
@@ -316,7 +332,6 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
   .s-lbl{font-size:11px}
   h1{font-size:18.5px}
   .bkbtn{padding:0 10px 0 9px; font-size:13.5px}
-  .row{padding-right:12px}
   html.view-cal main{padding-left:14px; padding-right:14px}
   html.view-cal .cal-card{margin-left:-10px; margin-right:-10px; padding-left:0; padding-right:0}
   .cal-title{font-size:16px}
@@ -360,12 +375,13 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
 </svg>
 
+
 <div class="wrap">
   <header class="hero">
     <div class="titleline">
       <div class="h1wrap">
         <h1>마이드림 업무 할일</h1>
-        <span class="ver" aria-label="버전 4.1">v4.1</span>
+        <span class="ver" aria-label="버전 4.2">v4.2</span>
       </div>
       <button id="backupBtn" class="bkbtn" type="button" aria-label="백업 및 불러오기"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg><span>백업</span></button>
     </div>
@@ -446,6 +462,13 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       <div class="fld">
         <label class="lbl" for="taskIn">할 일 내용</label>
         <input class="inp" id="taskIn" type="text" placeholder="예: 토너 2개 견적서 발송" autocomplete="off" enterkeyhint="done">
+      </div>
+
+      <div class="fld">
+        <div class="lbl" id="impLbl">중요 표시</div>
+        <div class="chips" role="group" aria-labelledby="impLbl">
+          <button type="button" class="chip imp-chip" id="impToggle" aria-pressed="false">★ 중요</button>
+        </div>
       </div>
 
       <div class="fld">
@@ -596,7 +619,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   var K_CUSTOM = 'clients:custom';
   var K_RECENT = 'clients:recent';
   var APP_ID = 'mydream-todo';
-  var APP_VERSION = '4.1';
+  var APP_VERSION = '4.2';
   var MAX_RECENT = 8;
   var MAX_CUSTOM = 50;
 
@@ -770,6 +793,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       due: due,
       memo: typeof o.memo === 'string' ? o.memo : '',
       created: (typeof o.created === 'string' && parseISO(o.created)) ? o.created : '',
+      important: !!o.important,
       done: !!o.done,
       doneAt: (typeof o.doneAt === 'string' && parseISO(o.doneAt)) ? o.doneAt : ''
     };
@@ -819,7 +843,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     customChipsWrap: $('customChipsWrap'), customChips: $('customChips'),
     orgChips: $('orgChips'), customWrap: $('customWrap'), customIn: $('customIn'),
     orgPanel: $('orgPanel'), orgQ: $('orgQ'), orgClose: $('orgClose'), orgList: $('orgList'),
-    taskIn: $('taskIn'), dueQuick: $('dueQuick'), dueIn: $('dueIn'), dueBox: $('dueBox'), dueBoxTxt: $('dueBoxTxt'),
+    taskIn: $('taskIn'), impToggle: $('impToggle'), dueQuick: $('dueQuick'), dueIn: $('dueIn'), dueBox: $('dueBox'), dueBoxTxt: $('dueBoxTxt'),
     memoToggle: $('memoToggle'), memoToggleTxt: $('memoToggleTxt'), memoIconUse: $('memoIconUse'), memoWrap: $('memoWrap'), memoIn: $('memoIn'),
     createdLine: $('createdLine'), err: $('err'), actions: $('actions'), delBtn: $('delBtn'), saveBtn: $('saveBtn'),
     confirm: $('confirm'), confirmCancel: $('confirmCancel'), confirmDel: $('confirmDel'),
@@ -909,15 +933,18 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     var catsPart = it.cats.map(function (c) {
       return '<span class="cpill ' + CAT_CLASS[c] + '">' + esc(c) + '</span>';
     }).join('');
+    var impBadge = (it.important && !it.done) ? '<span class="cpill ipill">중요</span>' : '';
     var datePart = d.date ? '<span class="ddate">' + esc(d.date) + '</span>' : '';
-    return '<li class="row' + (it.done ? ' done' : '') + '" data-id="' + esc(it.id) + '">' +
+    var rowCls = 'row' + (it.done ? ' done' : '') + (it.important ? ' imp' : '');
+    return '<li class="' + rowCls + '" data-id="' + esc(it.id) + '">' +
       '<button class="chk" type="button" role="checkbox" aria-checked="' + (it.done ? 'true' : 'false') + '" aria-label="' + (it.done ? '완료 취소: ' : '완료 처리: ') + esc(it.task) + '" data-act="toggle"><span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span></button>' +
       '<button class="row-main" type="button" data-act="edit" aria-label="수정: ' + esc(it.task) + '">' +
         '<span class="line1"><span class="task">' + esc(it.task) + '</span>' +
           '<span class="duecol"><span class="pill ' + d.cls + '">' + d.txt + '</span>' + datePart + '</span>' +
         '</span>' +
-        '<span class="meta">' + catsPart + clientPart + '</span>' + memo +
+        '<span class="meta">' + impBadge + catsPart + clientPart + '</span>' + memo +
       '</button>' +
+      '<button class="star" type="button" aria-pressed="' + (it.important ? 'true' : 'false') + '" aria-label="' + (it.important ? '중요 표시 끄기: ' : '중요 표시 켜기: ') + esc(it.task) + '" data-act="toggle-imp"><span aria-hidden="true">' + (it.important ? '★' : '☆') + '</span></button>' +
     '</li>';
   }
 
@@ -976,6 +1003,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       });
     } else {
       items.sort(function (a, b) {
+        if (!!a.important !== !!b.important) return a.important ? -1 : 1;
         var ad = a.due || '', bd = b.due || '';
         if (ad && bd) { if (ad !== bd) return ad < bd ? -1 : 1; return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0); }
         if (ad) return -1;
@@ -1029,6 +1057,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   function calIso(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
   function daySort(a, b) {
     if (a.done !== b.done) return a.done ? 1 : -1;
+    if (!a.done && !!a.important !== !!b.important) return a.important ? -1 : 1;
     return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
   }
   function dayTodos(iso) {
@@ -1098,16 +1127,17 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       var iso = calIso(calY, calM, d);
       var w = (firstDow + d - 1) % 7;
       var list = byDue[iso] || [];
-      var activeN = 0, doneN = 0;
-      list.forEach(function (it) { if (it.done) doneN++; else activeN++; });
+      var activeN = 0, doneN = 0, impN = 0;
+      list.forEach(function (it) { if (it.done) doneN++; else { activeN++; if (it.important) impN++; } });
       var onlyDone = list.length > 0 && activeN === 0;
       var dots = list.slice(0, 3).map(function (it) {
         return '<span class="cdot ' + (CAT_CLASS[it.cats[0]] || 'c-etc') + (it.done ? ' is-done' : '') + '"></span>';
       }).join('');
       if (list.length > 3) dots += '<span class="cal-more">+' + (list.length - 3) + '</span>';
-      var cls = 'cal-d' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + (iso === today ? ' today' : '') + (iso === selDate ? ' sel' : '') + (onlyDone ? ' doneonly' : '');
-      var al = (calM + 1) + '월 ' + d + '일 ' + WD[w] + '요일' + (list.length ? ', 할 일 ' + list.length + '건' + (doneN ? ' (완료 ' + doneN + '건)' : '') : ', 할 일 없음');
+      var cls = 'cal-d' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + (iso === today ? ' today' : '') + (iso === selDate ? ' sel' : '') + (onlyDone ? ' doneonly' : '') + (impN ? ' has-imp' : '');
+      var al = (calM + 1) + '월 ' + d + '일 ' + WD[w] + '요일' + (list.length ? ', 할 일 ' + list.length + '건' + (doneN ? ' (완료 ' + doneN + '건)' : '') : ', 할 일 없음') + (impN ? ', 중요 할 일 ' + impN + '건' : '');
       cells += '<button type="button" class="' + cls + '" data-cal-date="' + iso + '" aria-pressed="' + (iso === selDate ? 'true' : 'false') + '"' + (iso === today ? ' aria-current="date"' : '') + ' aria-label="' + esc(al) + '">' +
+        (impN ? '<span class="cal-imp" aria-hidden="true">★</span>' : '') +
         '<span class="cal-num">' + d + '</span>' +
         '<span class="cal-dots">' + dots + '</span>' +
       '</button>';
@@ -1118,7 +1148,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     }).join('');
     var legend = LEGEND_CATS.map(function (c) {
       return '<span class="cal-lg"><span class="cdot ' + CAT_CLASS[c] + '"></span>' + c + '</span>';
-    }).join('');
+    }).join('') + '<span class="cal-lg"><span class="cal-lg-star" aria-hidden="true">★</span>중요</span>';
 
     var sd = parseISO(selDate);
     var dayList = dayTodos(selDate);
@@ -1160,14 +1190,14 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     if (mode === 'edit') {
       var it = todos[id]; if (!it) return;
       editingId = id;
-      pending = { cats: it.cats.slice(), client: it.client, task: it.task, due: it.due, memo: it.memo, customMode: false, orgOpen: null, orgQ: '' };
+      pending = { cats: it.cats.slice(), client: it.client, task: it.task, due: it.due, memo: it.memo, important: !!it.important, customMode: false, orgOpen: null, orgQ: '' };
       memoOpen = !!it.memo;
     } else {
       editingId = null;
       var lastCat = '견적';
       try { var lc = sessionStorage.getItem('ui.lastCat'); if (lc && CATS.indexOf(lc) >= 0) lastCat = lc; } catch (e) {}
       var pre = (typeof preDue === 'string' && parseISO(preDue)) ? preDue : '';
-      pending = { cats: [lastCat], client: '', task: '', due: pre, memo: '', customMode: false, orgOpen: null, orgQ: '' };
+      pending = { cats: [lastCat], client: '', task: '', due: pre, memo: '', important: false, customMode: false, orgOpen: null, orgQ: '' };
       memoOpen = false;
     }
     sheetMode = mode; confirmDel = false;
@@ -1302,6 +1332,9 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     el.memoToggleTxt.textContent = memoOpen ? '메모 접기' : '메모 추가';
     el.memoIconUse.setAttribute('href', memoOpen ? '#glyph-minus' : '#glyph-plus');
 
+    // 중요 표시
+    el.impToggle.setAttribute('aria-pressed', pending.important ? 'true' : 'false');
+
     // 등록일
     if (sheetMode === 'edit' && editingId && todos[editingId]) {
       var it = todos[editingId];
@@ -1377,6 +1410,15 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       return;
     }
     openStepSheet(id);
+  }
+
+  function toggleImportant(id) {
+    var it = todos[id]; if (!it) return;
+    var old = it.important;
+    it.important = !it.important;
+    if (!writeItem(it)) { it.important = old; return; }
+    render();
+    toast(it.important ? '중요로 표시했어요' : '중요 표시를 풀었어요');
   }
 
   function finishTodo(id) {
@@ -1483,7 +1525,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     var nextMemo = it.memo ? (it.memo + '\n' + stamp) : stamp;
     var updated = {
       v: 1, id: it.id, cat: ch.nextCats[0], cats: ch.nextCats, client: it.client, task: it.task,
-      due: stepDue, memo: nextMemo, created: it.created, done: false, doneAt: ''
+      due: stepDue, memo: nextMemo, created: it.created, important: !!it.important, done: false, doneAt: ''
     };
     if (!writeItem(updated)) return;
     todos[it.id] = updated;
@@ -1506,12 +1548,12 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       var base = todos[editingId];
       it = {
         v: 1, id: base.id, cat: cats[0], cats: cats, client: client, task: task, due: pending.due || '',
-        memo: pending.memo.trim(), created: base.created, done: base.done, doneAt: base.doneAt
+        memo: pending.memo.trim(), created: base.created, important: !!pending.important, done: base.done, doneAt: base.doneAt
       };
     } else {
       it = {
         v: 1, id: newId(), cat: cats[0], cats: cats, client: client, task: task, due: pending.due || '',
-        memo: pending.memo.trim(), created: today, done: false, doneAt: ''
+        memo: pending.memo.trim(), created: today, important: !!pending.important, done: false, doneAt: ''
       };
     }
     if (!writeItem(it)) return;
@@ -1670,11 +1712,12 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
 
   function renderPreview() {
     var b = bkParsed; if (!b) return;
-    var undone = 0, done = 0;
-    b.todos.forEach(function (it) { if (it.done) done++; else undone++; });
+    var undone = 0, done = 0, imp = 0;
+    b.todos.forEach(function (it) { if (it.done) done++; else undone++; if (it.important && !it.done) imp++; });
     el.bkPrevStats.innerHTML =
       '<span>미완료 <b>' + undone + '건</b></span>' +
       '<span>완료 <b>' + done + '건</b></span>' +
+      (imp ? '<span>중요 <b>' + imp + '건</b></span>' : '') +
       '<span>사용자 거래처 <b>' + b.clientsCustom.length + '건</b></span>';
     var meta = [];
     if (b.exportedAtText) meta.push('백업일 ' + b.exportedAtText);
@@ -1804,8 +1847,10 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     var actEl = e.target.closest('[data-act]'); if (!actEl) return;
     var row = e.target.closest('.row'); if (!row) return;
     var id = row.getAttribute('data-id');
-    if (actEl.getAttribute('data-act') === 'toggle') toggleTodo(id);
-    else if (actEl.getAttribute('data-act') === 'edit') openSheet('edit', id);
+    var act = actEl.getAttribute('data-act');
+    if (act === 'toggle') toggleTodo(id);
+    else if (act === 'toggle-imp') toggleImportant(id);
+    else if (act === 'edit') openSheet('edit', id);
   });
 
   el.addBtn.addEventListener('click', function () { openSheet('add'); });
@@ -1823,6 +1868,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       }
       syncSheet(); return;
     }
+    if (b.id === 'impToggle') { pending.important = !pending.important; syncSheet(); return; }
     if (b.hasAttribute('data-recent')) { pickClient(b.getAttribute('data-recent')); return; }
     if (b.hasAttribute('data-custom-client')) { pickClient(b.getAttribute('data-custom-client')); return; }
     if (b.hasAttribute('data-org')) { onOrgChip(b.getAttribute('data-org')); return; }
