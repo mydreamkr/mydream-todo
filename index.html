@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="업무 할일">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
-<title>마이드림 업무 할일 (v4.0)</title>
+<title>마이드림 업무 할일 (v4.1)</title>
 <style>
 :root{
   --ground:#F3F5F8; --card:#FFFFFF; --fill:#EEF1F5;
@@ -23,6 +23,7 @@
   --c-pay-fg:#146B3A;   --c-pay-bg:#DDF3E4;   --c-pay-on:#FFFFFF;
   --c-visit-fg:#1B52B0; --c-visit-bg:#E1ECFF; --c-visit-on:#FFFFFF;
   --c-etc-fg:#5B2FB0;   --c-etc-bg:#EEE6FF;   --c-etc-on:#FFFFFF;
+  --sun-fg:#BF2F2A; --sat-fg:#2757B8;
   --p-late-bg:#C62828;  --p-late-fg:#FFFFFF;
   --p-today-bg:#9A5300; --p-today-fg:#FFFFFF;
   --p-soon-bg:#FFE9C2;  --p-soon-fg:#7A4500;
@@ -45,6 +46,7 @@
     --c-pay-fg:#8FE3B0;   --c-pay-bg:rgb(126 217 164 / .16);   --c-pay-on:#06210F;
     --c-visit-fg:#ABC8FF; --c-visit-bg:rgb(147 184 255 / .18); --c-visit-on:#0A1730;
     --c-etc-fg:#D5BFFF;   --c-etc-bg:rgb(201 174 255 / .18);   --c-etc-on:#170B30;
+    --sun-fg:#FF9A92; --sat-fg:#9CBCFF;
     --p-late-bg:#FF8F86;  --p-late-fg:#2B0B08;
     --p-today-bg:#FFC46B; --p-today-fg:#2B1A00;
     --p-soon-bg:rgb(255 196 107 / .18); --p-soon-fg:#FFD693;
@@ -104,6 +106,63 @@ h1{margin:0; font-size:clamp(19px, 5.6vw, 23px); line-height:1.25; font-weight:8
 .tab{flex:0 0 auto; min-height:44px; padding:0 14px; border:0; border-radius:999px; background:var(--card); color:var(--text); font-size:14px; font-weight:600; white-space:nowrap; transition:transform .12s ease-out, background-color .12s ease-out, color .12s ease-out}
 .tab:active{transform:scale(.97)}
 .tab[aria-selected="true"]{background:var(--key); color:var(--on-key)}
+
+/* ---------- view switch ---------- */
+.viewsw{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:var(--fill); border-radius:14px}
+.vsw-btn{display:flex; align-items:center; justify-content:center; min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--quiet); font-size:15px; font-weight:700; letter-spacing:-.01em; transition:background-color .12s ease-out, color .12s ease-out, transform .12s ease-out}
+.vsw-btn:active{transform:scale(.98)}
+.vsw-btn[aria-pressed="true"]{background:var(--key); color:var(--on-key)}
+#listTools{margin-top:8px}
+.sticky.cal{padding-bottom:10px}
+
+/* ---------- calendar ---------- */
+html.view-cal main{padding-left:10px; padding-right:10px}
+.cal-card{margin-top:2px; padding:8px 4px 10px; background:var(--card); border-radius:20px}
+.cal-nav{display:flex; align-items:center; gap:4px; padding:0 2px}
+.cal-arrow{flex:0 0 44px; width:44px; height:44px; border:0; border-radius:999px; background:var(--fill); color:var(--text); display:grid; place-items:center; padding:0; transition:transform .12s ease-out}
+.cal-arrow:active{transform:scale(.94)}
+.cal-arrow .glyph{width:20px; height:20px}
+.cal-title{flex:1; min-width:0; margin:0; text-align:center; font-size:17px; font-weight:800; letter-spacing:-.02em; line-height:1.3; white-space:nowrap}
+.cal-today-btn{flex:0 0 auto; min-height:44px; padding:0 12px; border:0; border-radius:999px; background:var(--fill); color:var(--text); font-size:13.5px; font-weight:700; letter-spacing:-.01em; transition:transform .12s ease-out}
+.cal-today-btn:active{transform:scale(.96)}
+.cal-dows, .cal-grid{display:grid; grid-template-columns:repeat(7, minmax(0, 1fr))}
+.cal-dows{margin-top:6px}
+.cal-dow{text-align:center; font-size:12px; font-weight:700; color:var(--quiet); line-height:1.4; padding:4px 0; letter-spacing:-.01em}
+.cal-dow.sun{color:var(--sun-fg)}
+.cal-dow.sat{color:var(--sat-fg)}
+.cal-blank{min-height:56px}
+.cal-d{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; min-height:56px; padding:4px 0; border:0; border-radius:12px; background:transparent; color:var(--text); transition:background-color .12s ease-out, transform .12s ease-out}
+.cal-d:active{transform:scale(.95)}
+.cal-num{display:grid; place-items:center; width:28px; height:28px; border-radius:999px; font-size:14.5px; font-weight:700; line-height:1; letter-spacing:-.02em}
+.cal-d.sun .cal-num{color:var(--sun-fg)}
+.cal-d.sat .cal-num{color:var(--sat-fg)}
+.cal-d.today .cal-num{box-shadow:inset 0 0 0 2px var(--key); font-weight:800}
+.cal-d.sel{background:var(--fill)}
+.cal-d.sel .cal-num{background:var(--key); color:var(--on-key); box-shadow:none; font-weight:800}
+.cal-d.today.sel .cal-num{box-shadow:none; outline:2px solid var(--key); outline-offset:2px}
+.cal-d.doneonly .cal-num{opacity:.55}
+.cal-dots{display:flex; align-items:center; justify-content:center; gap:2px; height:8px}
+.cdot{flex:0 0 auto; width:5px; height:5px; border-radius:50%; background:var(--quiet)}
+.cdot.is-done{opacity:.4}
+.cdot.c-quote{background:var(--c-quote-fg)}
+.cdot.c-order{background:var(--c-order-fg)}
+.cdot.c-hand{background:var(--c-hand-fg)}
+.cdot.c-pay{background:var(--c-pay-fg)}
+.cdot.c-visit{background:var(--c-visit-fg)}
+.cdot.c-etc{background:var(--c-etc-fg)}
+.cal-more{font-size:10px; font-weight:700; color:var(--quiet); line-height:1}
+.cal-legend{display:flex; flex-wrap:wrap; justify-content:center; gap:2px 10px; margin:6px 8px 0; padding-top:7px; border-top:1px solid var(--fill); font-size:11.5px; font-weight:600; color:var(--quiet); line-height:1.5}
+.cal-lg{display:inline-flex; align-items:center; gap:4px; white-space:nowrap}
+.cal-lg .cdot{width:6px; height:6px}
+.daypanel{margin-top:10px; padding:4px 0; background:var(--card); border-radius:20px}
+.dayhead{display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; padding:8px 12px 6px 16px}
+.daytitle{flex:1; min-width:0; margin:0; font-size:15.5px; font-weight:800; letter-spacing:-.02em; line-height:1.4}
+.daycount{font-weight:700; color:var(--quiet)}
+.dayadd{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; min-height:44px; padding:0 12px 0 8px; border:0; border-radius:999px; background:var(--fill); color:var(--text); font-size:13.5px; font-weight:700; letter-spacing:-.01em; transition:transform .12s ease-out}
+.dayadd:active{transform:scale(.96)}
+.dayadd .glyph{width:16px; height:16px}
+.daypanel .list{background:transparent; border-radius:0 0 20px 20px; padding:0 0 4px}
+.dayempty{padding:20px 16px 26px; text-align:center; color:var(--quiet); font-size:14px; line-height:1.55}
 
 /* ---------- list ---------- */
 main{padding:2px 16px 0}
@@ -258,6 +317,14 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
   h1{font-size:18.5px}
   .bkbtn{padding:0 10px 0 9px; font-size:13.5px}
   .row{padding-right:12px}
+  html.view-cal main{padding-left:14px; padding-right:14px}
+  html.view-cal .cal-card{margin-left:-10px; margin-right:-10px; padding-left:0; padding-right:0}
+  .cal-title{font-size:16px}
+  .cal-today-btn{padding:0 10px}
+  .cal-d, .cal-blank{min-height:52px}
+  .cal-num{width:27px; height:27px; font-size:14px}
+  .daytitle{font-size:15px}
+  .dayadd{padding:0 10px 0 6px; font-size:13px}
 }
 
 /* ---------- wide ---------- */
@@ -271,6 +338,8 @@ html[data-wide] .s-lbl{font-size:13px}
 html[data-wide] .sticky{padding-top:12px}
 html[data-wide] .backdrop{align-items:center; padding:24px}
 html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 100%)}
+html[data-wide] .cal-card, html[data-wide] .daypanel{max-width:520px; margin-left:auto; margin-right:auto}
+html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
 
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{transition:none !important; animation:none !important}
@@ -291,26 +360,31 @@ html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 10
   <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
 </svg>
 
-
 <div class="wrap">
   <header class="hero">
     <div class="titleline">
       <div class="h1wrap">
         <h1>마이드림 업무 할일</h1>
-        <span class="ver" aria-label="버전 4.0">v4.0</span>
+        <span class="ver" aria-label="버전 4.1">v4.1</span>
       </div>
       <button id="backupBtn" class="bkbtn" type="button" aria-label="백업 및 불러오기"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg><span>백업</span></button>
     </div>
     <div class="strip" id="strip" role="group" aria-label="현황 요약"></div>
   </header>
 
-  <div class="sticky">
-    <div class="search" role="search">
-      <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
-      <input id="q" type="search" placeholder="거래처·할 일 검색" autocomplete="off" enterkeyhint="search" aria-label="거래처·할 일 검색">
-      <button type="button" class="qclear" id="qClear" aria-label="검색어 지우기" hidden><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+  <div class="sticky" id="sticky">
+    <div class="viewsw" id="viewSwitch" role="group" aria-label="보기 방식">
+      <button type="button" class="vsw-btn" data-view="list" aria-pressed="true">목록</button>
+      <button type="button" class="vsw-btn" data-view="cal" aria-pressed="false">달력</button>
     </div>
-    <nav class="tabs" id="tabs" role="tablist" aria-label="구분별 보기"></nav>
+    <div id="listTools">
+      <div class="search" role="search">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+        <input id="q" type="search" placeholder="거래처·할 일 검색" autocomplete="off" enterkeyhint="search" aria-label="거래처·할 일 검색">
+        <button type="button" class="qclear" id="qClear" aria-label="검색어 지우기" hidden><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+      </div>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="구분별 보기"></nav>
+    </div>
   </div>
 
   <main id="listHost" role="tabpanel" aria-label="할 일 목록"></main>
@@ -522,7 +596,7 @@ html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 10
   var K_CUSTOM = 'clients:custom';
   var K_RECENT = 'clients:recent';
   var APP_ID = 'mydream-todo';
-  var APP_VERSION = '4.0';
+  var APP_VERSION = '4.1';
   var MAX_RECENT = 8;
   var MAX_CUSTOM = 50;
 
@@ -737,6 +811,7 @@ html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 10
   var $ = function (id) { return document.getElementById(id); };
   var el = {
     strip: $('strip'), backupBtn: $('backupBtn'),
+    sticky: $('sticky'), viewSwitch: $('viewSwitch'), listTools: $('listTools'),
     q: $('q'), qClear: $('qClear'), tabs: $('tabs'), listHost: $('listHost'), addBtn: $('addBtn'),
     backdrop: $('backdrop'), sheet: $('sheet'), sheetTitle: $('sheetTitle'), closeBtn: $('closeBtn'), sheetBody: $('sheetBody'),
     catChips: $('catChips'), clientSel: $('clientSel'),
@@ -768,6 +843,11 @@ html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 10
     if (savedTab && FILTERS.indexOf(savedTab) >= 0) tab = savedTab;
   } catch (e) {}
   var qRaw = '', q = '';
+  var view = 'list';
+  try { var savedView = sessionStorage.getItem('ui.view'); if (savedView === 'cal' || savedView === 'list') view = savedView; } catch (e) {}
+  var selDate = todayISO();
+  var selDt = parseISO(selDate);
+  var calY = selDt.getUTCFullYear(), calM = selDt.getUTCMonth();
   var sheetMode = null, editingId = null, pending = null, memoOpen = false, confirmDel = false, lastFocus = null;
   var bkOpen = false, bkParsed = null, bkPasteOpen = false, bkConfirm = false, lastFocusBk = null;
 
@@ -884,6 +964,7 @@ html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 10
   function render() {
     var tn = dayNum(todayISO());
     renderStrip(tn);
+    if (view === 'cal') { renderCalendar(tn); return; }
 
     var all = Object.keys(todos).map(function (k) { return todos[k]; });
     var items = all.filter(function (it) { return matchesFilter(it, tab, tn) && matchesQ(it); });
@@ -940,6 +1021,131 @@ html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 10
     render();
   }
 
+  /* ================= calendar view ================= */
+  var CHEV_L = '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg>';
+  var CHEV_R = '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
+  var LEGEND_CATS = ['견적', '주문', '전달', '결제', '방문', '기타'];
+
+  function calIso(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
+  function daySort(a, b) {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+  }
+  function dayTodos(iso) {
+    var arr = [];
+    Object.keys(todos).forEach(function (k) { if (todos[k].due === iso) arr.push(todos[k]); });
+    return arr.sort(daySort);
+  }
+
+  function syncView() {
+    var btns = el.viewSwitch.children;
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-view') === view ? 'true' : 'false');
+    }
+    var cal = view === 'cal';
+    document.documentElement.classList.toggle('view-cal', cal);
+    el.strip.hidden = cal;
+    el.listTools.hidden = cal;
+    el.sticky.classList.toggle('cal', cal);
+    el.listHost.setAttribute('aria-label', cal ? '월간 달력과 선택한 날짜 할 일' : '할 일 목록');
+  }
+
+  function setView(v) {
+    if (v !== 'list' && v !== 'cal') return;
+    if (view === v) return;
+    view = v;
+    try { sessionStorage.setItem('ui.view', view); } catch (e) {}
+    syncView();
+    render();
+  }
+
+  function calShift(step) {
+    var cur = parseISO(selDate);
+    var day = cur ? cur.getUTCDate() : 1;
+    var d = new Date(Date.UTC(calY, calM + step, 1));
+    var ny = d.getUTCFullYear(), nm = d.getUTCMonth();
+    var max = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+    calY = ny; calM = nm;
+    selDate = calIso(ny, nm, Math.min(day, max));
+    render();
+  }
+  function calGoToday() {
+    var t = parseISO(todayISO());
+    calY = t.getUTCFullYear(); calM = t.getUTCMonth(); selDate = todayISO();
+    render();
+  }
+  function calPick(iso) {
+    if (!parseISO(iso)) return;
+    selDate = iso;
+    render();
+  }
+
+  function renderCalendar(tn) {
+    var today = todayISO();
+    var byDue = {};
+    Object.keys(todos).forEach(function (k) {
+      var it = todos[k];
+      if (it.due) (byDue[it.due] = byDue[it.due] || []).push(it);
+    });
+    Object.keys(byDue).forEach(function (k) { byDue[k].sort(daySort); });
+
+    var firstDow = new Date(Date.UTC(calY, calM, 1)).getUTCDay();
+    var daysIn = new Date(Date.UTC(calY, calM + 1, 0)).getUTCDate();
+
+    var cells = '';
+    for (var b = 0; b < firstDow; b++) cells += '<div class="cal-blank" aria-hidden="true"></div>';
+    for (var d = 1; d <= daysIn; d++) {
+      var iso = calIso(calY, calM, d);
+      var w = (firstDow + d - 1) % 7;
+      var list = byDue[iso] || [];
+      var activeN = 0, doneN = 0;
+      list.forEach(function (it) { if (it.done) doneN++; else activeN++; });
+      var onlyDone = list.length > 0 && activeN === 0;
+      var dots = list.slice(0, 3).map(function (it) {
+        return '<span class="cdot ' + (CAT_CLASS[it.cats[0]] || 'c-etc') + (it.done ? ' is-done' : '') + '"></span>';
+      }).join('');
+      if (list.length > 3) dots += '<span class="cal-more">+' + (list.length - 3) + '</span>';
+      var cls = 'cal-d' + (w === 0 ? ' sun' : (w === 6 ? ' sat' : '')) + (iso === today ? ' today' : '') + (iso === selDate ? ' sel' : '') + (onlyDone ? ' doneonly' : '');
+      var al = (calM + 1) + '월 ' + d + '일 ' + WD[w] + '요일' + (list.length ? ', 할 일 ' + list.length + '건' + (doneN ? ' (완료 ' + doneN + '건)' : '') : ', 할 일 없음');
+      cells += '<button type="button" class="' + cls + '" data-cal-date="' + iso + '" aria-pressed="' + (iso === selDate ? 'true' : 'false') + '"' + (iso === today ? ' aria-current="date"' : '') + ' aria-label="' + esc(al) + '">' +
+        '<span class="cal-num">' + d + '</span>' +
+        '<span class="cal-dots">' + dots + '</span>' +
+      '</button>';
+    }
+
+    var dows = WD.map(function (wd, i) {
+      return '<div class="cal-dow' + (i === 0 ? ' sun' : (i === 6 ? ' sat' : '')) + '" aria-hidden="true">' + wd + '</div>';
+    }).join('');
+    var legend = LEGEND_CATS.map(function (c) {
+      return '<span class="cal-lg"><span class="cdot ' + CAT_CLASS[c] + '"></span>' + c + '</span>';
+    }).join('');
+
+    var sd = parseISO(selDate);
+    var dayList = dayTodos(selDate);
+    var head = (sd.getUTCMonth() + 1) + '월 ' + sd.getUTCDate() + '일 (' + WD[sd.getUTCDay()] + ')';
+    var dayBody = dayList.length ? listHTML(dayList, tn) : '<div class="dayempty">이 날짜에 예정된 할 일이 없어요</div>';
+
+    el.listHost.innerHTML =
+      '<section class="cal-card" aria-label="월간 달력">' +
+        '<div class="cal-nav">' +
+          '<button type="button" class="cal-arrow" data-cal-nav="-1" aria-label="이전 달">' + CHEV_L + '</button>' +
+          '<h2 class="cal-title">' + calY + '년 ' + (calM + 1) + '월</h2>' +
+          '<button type="button" class="cal-today-btn" data-cal-today="1">오늘</button>' +
+          '<button type="button" class="cal-arrow" data-cal-nav="1" aria-label="다음 달">' + CHEV_R + '</button>' +
+        '</div>' +
+        '<div class="cal-dows">' + dows + '</div>' +
+        '<div class="cal-grid">' + cells + '</div>' +
+        '<div class="cal-legend" aria-hidden="true">' + legend + '</div>' +
+      '</section>' +
+      '<section class="daypanel" aria-labelledby="dayTitle">' +
+        '<div class="dayhead">' +
+          '<h3 class="daytitle" id="dayTitle">' + head + '<span class="daycount"> · ' + dayList.length + '건</span></h3>' +
+          '<button type="button" class="dayadd" data-add-date="' + selDate + '" aria-label="' + head + '에 할 일 추가"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>이 날짜에 추가</button>' +
+        '</div>' +
+        dayBody +
+      '</section>';
+  }
+
   /* ================= toast ================= */
   var toastTimer = null;
   function toast(msg) {
@@ -950,7 +1156,7 @@ html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 10
   }
 
   /* ================= sheet: open / close ================= */
-  function openSheet(mode, id) {
+  function openSheet(mode, id, preDue) {
     if (mode === 'edit') {
       var it = todos[id]; if (!it) return;
       editingId = id;
@@ -960,7 +1166,8 @@ html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 10
       editingId = null;
       var lastCat = '견적';
       try { var lc = sessionStorage.getItem('ui.lastCat'); if (lc && CATS.indexOf(lc) >= 0) lastCat = lc; } catch (e) {}
-      pending = { cats: [lastCat], client: '', task: '', due: '', memo: '', customMode: false, orgOpen: null, orgQ: '' };
+      var pre = (typeof preDue === 'string' && parseISO(preDue)) ? preDue : '';
+      pending = { cats: [lastCat], client: '', task: '', due: pre, memo: '', customMode: false, orgOpen: null, orgQ: '' };
       memoOpen = false;
     }
     sheetMode = mode; confirmDel = false;
@@ -1581,7 +1788,19 @@ html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 10
     setFilter(b.getAttribute('data-tab'));
   });
 
+  el.viewSwitch.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-view]'); if (!b) return;
+    setView(b.getAttribute('data-view'));
+  });
+
   el.listHost.addEventListener('click', function (e) {
+    var nav = e.target.closest('[data-cal-nav]');
+    if (nav) { calShift(+nav.getAttribute('data-cal-nav')); return; }
+    if (e.target.closest('[data-cal-today]')) { calGoToday(); return; }
+    var dayBtn = e.target.closest('[data-cal-date]');
+    if (dayBtn) { calPick(dayBtn.getAttribute('data-cal-date')); return; }
+    var addDay = e.target.closest('[data-add-date]');
+    if (addDay) { openSheet('add', null, addDay.getAttribute('data-add-date')); return; }
     var actEl = e.target.closest('[data-act]'); if (!actEl) return;
     var row = e.target.closest('.row'); if (!row) return;
     var id = row.getAttribute('data-id');
@@ -1775,6 +1994,7 @@ html[data-wide] .sheet{border-radius:20px; max-height:86dvh; width:min(640px, 10
   applyWide();
   loadTodos();
   renderTabs();
+  syncView();
   render();
 })();
 </script>
