@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="업무 할일">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
-<title>마이드림 업무 할일 (v4.8)</title>
+<title>마이드림 업무 할일 (v4.9)</title>
 <style>
 :root{
   --ground:#F3F5F8; --card:#FFFFFF; --fill:#EEF1F5;
@@ -437,7 +437,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     <div class="titleline">
       <div class="h1wrap">
         <h1>마이드림 업무 할일</h1>
-        <span class="ver" aria-label="버전 4.8">v4.8</span>
+        <span class="ver" aria-label="버전 4.9">v4.9</span>
       </div>
       <button id="backupBtn" class="bkbtn" type="button" aria-label="백업 및 불러오기"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg><span>백업</span></button>
     </div>
@@ -690,7 +690,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   var K_CUSTOM = 'clients:custom';
   var K_RECENT = 'clients:recent';
   var APP_ID = 'mydream-todo';
-  var APP_VERSION = '4.8';
+  var APP_VERSION = '4.9';
   var MAX_RECENT = 8;
   var MAX_CUSTOM = 50;
 
@@ -1279,12 +1279,14 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   function weekSort(a, b) {
     if (a.due !== b.due) return a.due < b.due ? -1 : 1;
     if (!!a.important !== !!b.important) return a.important ? -1 : 1;
-    if (a.done !== b.done) return a.done ? 1 : -1;
     return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+  }
+  function weekActive(dayList) {
+    return dayList.filter(function (it) { return !it.done; });
   }
   function weekCount(byDue, startIso) {
     var n = 0;
-    for (var i = 0; i < 7; i++) n += (byDue[addDays(startIso, i)] || []).length;
+    for (var i = 0; i < 7; i++) n += weekActive(byDue[addDays(startIso, i)] || []).length;
     return n;
   }
   function weekCardTitle(start, today) {
@@ -1304,7 +1306,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
       var iso = addDays(start, i);
       var d = parseISO(iso);
       var w = d.getUTCDay();
-      var dayList = byDue[iso] || [];
+      var dayList = weekActive(byDue[iso] || []);
       var st = dayStats(dayList);
       var dots = dayDotsHTML(dayList);
       var al = dayAria(d, w, dayList, st);
