@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="업무 할일">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
-<title>마이드림 업무 할일 (v4.4)</title>
+<title>마이드림 업무 할일 (v4.8)</title>
 <style>
 :root{
   --ground:#F3F5F8; --card:#FFFFFF; --fill:#EEF1F5;
@@ -219,7 +219,6 @@ main{padding:2px 16px 0}
 .row + .row{margin-top:2px}
 .row.imp:not(.done){background:var(--imp-bg); box-shadow:inset 4px 0 0 var(--imp-bar), inset 0 0 0 1px var(--imp-line)}
 .row.imp:not(.done) .task{font-weight:800}
-.row.done .star{opacity:.8}
 .chk{flex:0 0 44px; width:44px; height:44px; border:0; background:transparent; display:grid; place-items:center; padding:0; border-radius:999px; transition:transform .12s ease-out}
 .chk:active{transform:scale(.94)}
 .chk .box{width:24px; height:24px; border-radius:8px; border:1.5px solid var(--quiet); display:grid; place-items:center; color:var(--on-key); transition:background-color .12s ease-out}
@@ -256,6 +255,14 @@ main{padding:2px 16px 0}
 .memo{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:4px; font-size:13px; color:var(--quiet); line-height:1.45}
 .row.done .task{color:var(--quiet); font-weight:500; text-decoration:line-through}
 .row.done .cpill{opacity:.9}
+.delbtn{flex:0 0 44px; width:44px; height:44px; border:0; background:transparent; display:grid; place-items:center; padding:0; border-radius:999px; color:var(--quiet); transition:transform .12s ease-out, color .12s ease-out}
+.delbtn:active{transform:scale(.9)}
+.delbtn .glyph{width:19px; height:19px}
+.donebar{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:2px 0 4px 2px}
+.donebar .ghead{margin:0}
+.dall{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 12px 0 10px; border:0; border-radius:999px; background:var(--card); color:var(--red); font-size:13.5px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; transition:transform .12s ease-out}
+.dall:active{transform:scale(.96)}
+.dall .glyph{width:16px; height:16px}
 .empty{padding:52px 16px; text-align:center; color:var(--quiet); font-size:14.5px; line-height:1.65}
 .empty .glyph{width:24px; height:24px; display:block; margin:0 auto 8px; color:var(--quiet)}
 .bottom-space{height:calc(98px + env(safe-area-inset-bottom, 0px))}
@@ -328,6 +335,16 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
 .confirm{margin-top:4px}
 .confirm-txt{margin:0; font-size:15.5px; font-weight:600; padding-top:12px}
 
+/* ---------- delete confirm ---------- */
+.backdrop.dlg{align-items:center; padding:16px}
+.dlg-box{width:100%; max-width:360px; background:var(--card); color:var(--text); border-radius:20px; box-shadow:var(--sh); padding:20px 18px 16px; transform:translateY(8px) scale(.98); transition:transform .18s ease-out; outline:none}
+.backdrop.open .dlg-box{transform:none}
+.dlg-h{margin:0; font-size:17.5px; font-weight:800; line-height:1.4; letter-spacing:-.01em; overflow-wrap:anywhere}
+.dlg-item{margin:10px 0 0; padding:10px 12px; border-radius:12px; background:var(--fill); font-size:14.5px; font-weight:600; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.dlg-desc{margin:8px 0 0; font-size:13.5px; color:var(--quiet); line-height:1.5}
+.dlg-btns{display:flex; gap:8px; margin-top:16px}
+.dlg-btns .btn-soft, .dlg-btns .btn-key{min-height:48px}
+
 /* ---------- backup sheet ---------- */
 .bk-sec{margin-top:24px}
 .bk-sec:first-child{margin-top:2px}
@@ -378,6 +395,7 @@ input[type="date"].inp::-webkit-date-and-time-value{text-align:left}
   .wadd{padding:0 10px 0 6px; font-size:13px}
   .daytitle{font-size:15px}
   .dayadd{padding:0 10px 0 6px; font-size:13px}
+  .dall{padding:0 10px 0 8px; font-size:13px}
 }
 
 /* ---------- wide ---------- */
@@ -419,7 +437,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     <div class="titleline">
       <div class="h1wrap">
         <h1>마이드림 업무 할일</h1>
-        <span class="ver" aria-label="버전 4.4">v4.4</span>
+        <span class="ver" aria-label="버전 4.8">v4.8</span>
       </div>
       <button id="backupBtn" class="bkbtn" type="button" aria-label="백업 및 불러오기"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg><span>백업</span></button>
     </div>
@@ -481,10 +499,6 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
         <div class="sub">기관</div>
         <div class="chips" id="orgChips"></div>
 
-        <div id="customWrap" hidden>
-          <input class="inp" id="customIn" type="text" placeholder="거래처·부서 이름을 적어 주세요" autocomplete="off" enterkeyhint="done" aria-label="거래처·부서 직접 입력">
-        </div>
-
         <div class="orgpanel" id="orgPanel" hidden>
           <div class="org-top">
             <div class="search">
@@ -494,6 +508,13 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
             <button type="button" class="chip" id="orgClose">닫기</button>
           </div>
           <div id="orgList"></div>
+        </div>
+
+        <div class="sub">매입처</div>
+        <div class="chips" id="vendorChips"></div>
+
+        <div id="customWrap" hidden>
+          <input class="inp" id="customIn" type="text" placeholder="거래처·부서 이름을 적어 주세요" autocomplete="off" enterkeyhint="done" aria-label="거래처·부서 직접 입력">
         </div>
       </div>
 
@@ -580,6 +601,18 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   </section>
 </div>
 
+<div class="backdrop dlg" id="delBackdrop" hidden>
+  <section class="dlg-box" id="delDialog" role="alertdialog" aria-modal="true" aria-labelledby="delTitle" aria-describedby="delDesc" tabindex="-1">
+    <h2 class="dlg-h" id="delTitle">이 완료 항목을 삭제할까요?</h2>
+    <p class="dlg-item" id="delItem" hidden></p>
+    <p class="dlg-desc" id="delDesc"></p>
+    <div class="dlg-btns">
+      <button class="btn-soft grow" id="delCancel" type="button">취소</button>
+      <button class="btn-key grow" id="delOk" type="button">삭제</button>
+    </div>
+  </section>
+</div>
+
 <div class="backdrop" id="bkBackdrop" hidden>
   <section class="sheet" id="bkSheet" role="dialog" aria-modal="true" aria-labelledby="bkTitle" tabindex="-1">
     <div class="sheet-head">
@@ -657,7 +690,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   var K_CUSTOM = 'clients:custom';
   var K_RECENT = 'clients:recent';
   var APP_ID = 'mydream-todo';
-  var APP_VERSION = '4.4';
+  var APP_VERSION = '4.8';
   var MAX_RECENT = 8;
   var MAX_CUSTOM = 50;
 
@@ -668,6 +701,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     '강화군청', '읍·면사무소', '보건소', '농업기술센터', '시설관리공단',
     '강화군체육회', '노인문화센터', '자원봉사센터', '정신건강복지센터'
   ];
+  var VENDORS = ['컴퓨존', 'HDPS', '아람시스템즈', '디앤지네트웍스', '한국타피'];
 
   var ORGS = {
     '강화군청': [
@@ -715,16 +749,17 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     ],
     '강화군체육회': [
       { l: '부서 · 팀', standalone: true, v: [
-        '(체) 경영지원팀', '(체) 생활체육팀', '(체) 시설운영팀', '(체) 남부수영장'
+        '(체) 경영지원팀', '(체) 생활체육팀', '(체) 시설운영팀'
       ] },
       { l: '주요 시설', standalone: true, v: [
-        '국민체육센터', '문화체육센터', '강화공설운동장', '강화군생활체육센터', '신정생활체육센터'
+        '국민체육센터', '문화체육센터', '남부수영장'
       ] }
     ]
   };
 
   var PRESET = {};
   REP.forEach(function (n) { PRESET[n] = true; });
+  VENDORS.forEach(function (n) { PRESET[n] = true; });
   Object.keys(ORGS).forEach(function (org) {
     ORGS[org].forEach(function (g) {
       g.v.forEach(function (v) {
@@ -879,7 +914,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     catChips: $('catChips'), clientSel: $('clientSel'),
     recentWrap: $('recentWrap'), recentChips: $('recentChips'),
     customChipsWrap: $('customChipsWrap'), customChips: $('customChips'),
-    orgChips: $('orgChips'), customWrap: $('customWrap'), customIn: $('customIn'),
+    orgChips: $('orgChips'), vendorChips: $('vendorChips'), customWrap: $('customWrap'), customIn: $('customIn'),
     orgPanel: $('orgPanel'), orgQ: $('orgQ'), orgClose: $('orgClose'), orgList: $('orgList'),
     taskIn: $('taskIn'), impToggle: $('impToggle'), dueQuick: $('dueQuick'), dueIn: $('dueIn'), dueBox: $('dueBox'), dueBoxTxt: $('dueBoxTxt'),
     memoToggle: $('memoToggle'), memoToggleTxt: $('memoToggleTxt'), memoIconUse: $('memoIconUse'), memoWrap: $('memoWrap'), memoIn: $('memoIn'),
@@ -894,6 +929,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     bkErr: $('bkErr'), bkPrev: $('bkPrev'), bkPrevStats: $('bkPrevStats'), bkPrevMeta: $('bkPrevMeta'),
     bkMerge: $('bkMerge'), bkReplace: $('bkReplace'), bkWarn: $('bkWarn'), bkWarnTxt: $('bkWarnTxt'), bkWarnCancel: $('bkWarnCancel'), bkWarnOk: $('bkWarnOk'),
     bkResult: $('bkResult'), bkResultTxt: $('bkResultTxt'), bkResultOk: $('bkResultOk'),
+    delBackdrop: $('delBackdrop'), delDialog: $('delDialog'), delTitle: $('delTitle'), delItem: $('delItem'), delDesc: $('delDesc'), delCancel: $('delCancel'), delOk: $('delOk'),
     toast: $('toast')
   };
 
@@ -914,6 +950,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   var calY = selDt.getUTCFullYear(), calM = selDt.getUTCMonth();
   var sheetMode = null, editingId = null, pending = null, memoOpen = false, confirmDel = false, lastFocus = null;
   var bkOpen = false, bkParsed = null, bkPasteOpen = false, bkConfirm = false, lastFocusBk = null;
+  var delOpen = false, delKind = null, delId = null, lastFocusDel = null;
 
   /* ================= rendering ================= */
   function renderTabs() {
@@ -985,7 +1022,9 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
         '</span>' +
         '<span class="meta">' + impBadge + catsPart + clientPart + '</span>' + memo +
       '</button>' +
-      '<button class="star" type="button" aria-pressed="' + (it.important ? 'true' : 'false') + '" aria-label="' + (it.important ? '중요 표시 끄기: ' : '중요 표시 켜기: ') + esc(it.task) + '" data-act="toggle-imp"><span aria-hidden="true">' + (it.important ? '★' : '☆') + '</span></button>' +
+      (it.done
+        ? '<button class="delbtn" type="button" aria-label="삭제" data-act="del-one"><svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg></button>'
+        : '<button class="star" type="button" aria-pressed="' + (it.important ? 'true' : 'false') + '" aria-label="' + (it.important ? '중요 표시 끄기: ' : '중요 표시 켜기: ') + esc(it.task) + '" data-act="toggle-imp"><span aria-hidden="true">' + (it.important ? '★' : '☆') + '</span></button>') +
     '</li>';
   }
 
@@ -1051,6 +1090,26 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
         if (bd) return 1;
         return a.id < b.id ? 1 : -1;
       });
+    }
+
+    if (tab === 'done') {
+      var doneAll = all.filter(function (it) { return it.done; });
+      var doneBar = doneAll.length
+        ? '<div class="donebar">' +
+            '<h3 class="ghead">완료한 할 일<span class="gcount">' + doneAll.length + '</span></h3>' +
+            '<button type="button" class="dall" data-act="del-all-done"><svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>완료 항목 모두 삭제</button>' +
+          '</div>'
+        : '';
+      var doneBody;
+      if (!items.length) {
+        doneBody = '<div class="empty"><svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg><div>' + emptyMessage(all.length) + '</div></div>';
+      } else if (qRaw) {
+        doneBody = '<div class="resultline">‘' + esc(qRaw) + '’ 검색 결과 <b>' + items.length + '건</b></div>' + listHTML(items, tn);
+      } else {
+        doneBody = listHTML(items, tn);
+      }
+      el.listHost.innerHTML = doneBar + doneBody;
+      return;
     }
 
     if (!items.length) {
@@ -1460,7 +1519,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     }).join('');
 
     // 선택된 거래처
-    el.clientSel.textContent = pending.client || '선택 안 함 — 기관을 고르거나 직접 입력';
+    el.clientSel.textContent = pending.client || '선택 안 함 — 기관·매입처 또는 직접 입력';
     el.clientSel.classList.toggle('none', !pending.client);
 
     // 최근 사용
@@ -1484,6 +1543,12 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     }).join('');
     orgsHtml += '<button type="button" class="chip" data-org-custom="1" aria-pressed="' + (pending.customMode ? 'true' : 'false') + '">직접입력</button>';
     el.orgChips.innerHTML = orgsHtml;
+
+    // 매입처 칩 (별도 구역 · 하위 패널 없이 바로 선택)
+    el.vendorChips.innerHTML = VENDORS.map(function (v) {
+      var vOn = pending.client === v && !pending.customMode;
+      return '<button type="button" class="chip" data-vendor="' + esc(v) + '" aria-pressed="' + (vOn ? 'true' : 'false') + '">' + esc(v) + '</button>';
+    }).join('');
 
     // 직접입력
     el.customWrap.hidden = !pending.customMode;
@@ -1752,13 +1817,75 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     toast(wasEdit ? '수정했어요' : '추가했어요');
   }
 
-  function deleteEditing() {
-    var id = editingId; if (!id) return;
+  function deleteTodo(id) {
+    if (!id || !todos[id]) return false;
     removeItemKey(id);
     delete todos[id];
+    return true;
+  }
+
+  function deleteEditing() {
+    var id = editingId; if (!id) return;
+    deleteTodo(id);
     closeSheet();
     render();
     toast('삭제했어요');
+  }
+
+  /* ================= delete confirm (완료 탭) ================= */
+  function openDeleteConfirm(kind, id) {
+    if (kind === 'one') {
+      var it = id && todos[id];
+      if (!it || !it.done) return;
+      delKind = 'one'; delId = id;
+      el.delTitle.textContent = '이 완료 항목을 삭제할까요?';
+      el.delItem.textContent = it.task || '(내용 없음)';
+      el.delItem.hidden = false;
+      el.delDesc.textContent = '지운 항목은 되돌릴 수 없어요.';
+    } else {
+      var n = 0;
+      Object.keys(todos).forEach(function (k) { if (todos[k].done) n++; });
+      if (!n) return;
+      delKind = 'all'; delId = null;
+      el.delTitle.textContent = '완료된 할 일 ' + n + '건을 모두 삭제할까요?';
+      el.delItem.hidden = true; el.delItem.textContent = '';
+      el.delDesc.textContent = '진행 중인 할 일은 그대로 남아요. 지운 항목은 되돌릴 수 없어요.';
+    }
+    delOpen = true;
+    lastFocusDel = document.activeElement;
+    el.delBackdrop.hidden = false;
+    document.documentElement.classList.add('lock');
+    requestAnimationFrame(function () { el.delBackdrop.classList.add('open'); });
+    try { el.delCancel.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function closeDeleteConfirm() {
+    if (!delOpen) return;
+    delOpen = false; delKind = null; delId = null;
+    el.delBackdrop.classList.remove('open');
+    document.documentElement.classList.remove('lock');
+    setTimeout(function () { if (!delOpen) el.delBackdrop.hidden = true; }, 180);
+    if (lastFocusDel && lastFocusDel.focus) { try { lastFocusDel.focus({ preventScroll: true }); } catch (e) {} }
+    lastFocusDel = null;
+  }
+
+  function confirmDelete() {
+    if (!delOpen) return;
+    var kind = delKind, id = delId;
+    if (kind === 'one') {
+      var it = id && todos[id];
+      if (!it || !it.done) { closeDeleteConfirm(); return; }
+      deleteTodo(id);
+      closeDeleteConfirm();
+      render();
+      toast('완료 항목을 삭제했어요');
+      return;
+    }
+    var ids = Object.keys(todos).filter(function (k) { return todos[k].done; });
+    ids.forEach(function (k) { deleteTodo(k); });
+    closeDeleteConfirm();
+    render();
+    toast(ids.length ? '완료된 할 일 ' + ids.length + '건을 삭제했어요' : '삭제할 완료 항목이 없어요');
   }
 
   /* ================= backup · restore ================= */
@@ -2024,6 +2151,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   });
 
   el.listHost.addEventListener('click', function (e) {
+    if (e.target.closest('[data-act="del-all-done"]')) { openDeleteConfirm('all'); return; }
     var cmode = e.target.closest('[data-calmode]');
     if (cmode) { setCalMode(cmode.getAttribute('data-calmode')); return; }
     var nav = e.target.closest('[data-cal-nav]');
@@ -2042,6 +2170,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     if (act === 'toggle') toggleTodo(id);
     else if (act === 'toggle-imp') toggleImportant(id);
     else if (act === 'edit') openSheet('edit', id);
+    else if (act === 'del-one') openDeleteConfirm('one', id);
   });
 
   el.addBtn.addEventListener('click', function () { openSheet('add'); });
@@ -2062,6 +2191,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
     if (b.id === 'impToggle') { pending.important = !pending.important; syncSheet(); return; }
     if (b.hasAttribute('data-recent')) { pickClient(b.getAttribute('data-recent')); return; }
     if (b.hasAttribute('data-custom-client')) { pickClient(b.getAttribute('data-custom-client')); return; }
+    if (b.hasAttribute('data-vendor')) { pickClient(b.getAttribute('data-vendor')); return; }
     if (b.hasAttribute('data-org')) { onOrgChip(b.getAttribute('data-org')); return; }
     if (b.hasAttribute('data-org-custom')) { onCustomChip(); return; }
     if (b.hasAttribute('data-sub')) {
@@ -2123,6 +2253,10 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
   el.confirmCancel.addEventListener('click', function () { confirmDel = false; syncSheet(); });
   el.confirmDel.addEventListener('click', deleteEditing);
   el.saveBtn.addEventListener('click', savePending);
+
+  el.delCancel.addEventListener('click', closeDeleteConfirm);
+  el.delOk.addEventListener('click', confirmDelete);
+  el.delBackdrop.addEventListener('click', function (e) { if (e.target === el.delBackdrop) closeDeleteConfirm(); });
 
   el.backdrop.addEventListener('click', function (e) { if (e.target === el.backdrop) closeSheet(); });
 
@@ -2203,6 +2337,7 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (delOpen) { closeDeleteConfirm(); return; }
     if (bkOpen) {
       if (bkConfirm) { bkConfirm = false; el.bkWarn.hidden = true; }
       else closeBackup();
@@ -2215,7 +2350,10 @@ html[data-wide] .viewsw{max-width:520px; margin-left:auto; margin-right:auto}
 
   window.addEventListener('storage', function (e) {
     if (!e.key) return;
-    if (e.key.indexOf(LS_TODO) === 0 || e.key === K_RECENT || e.key === K_CUSTOM) { loadTodos(); render(); }
+    if (e.key.indexOf(LS_TODO) === 0 || e.key === K_RECENT || e.key === K_CUSTOM) {
+      if (delOpen) closeDeleteConfirm();
+      loadTodos(); render();
+    }
   });
 
   /* ================= wide layout ================= */
